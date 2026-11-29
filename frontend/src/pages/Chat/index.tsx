@@ -123,6 +123,16 @@ export default function Chat() {
     navigate('/login', { replace: true });
   };
 
+  // 点击默认建议 chip 时，直接用其 prompt 发送（而非仅填入输入框）
+  // 注意：建议点击由 t-chat-item 抛出 chat_message_action，
+  // onChatMessageAction 监听的是驼峰事件，收不到；需通过 handleActions 处理
+  const handleSuggestion = (data: any) => {
+    const prompt = data?.content?.prompt;
+    if (prompt) {
+      (chatRef.current as any)?.sendUserMessage?.({ prompt });
+    }
+  };
+
   return (
     <div className="doubao-chat-layout">
       {/* 顶部 Header */}
@@ -178,6 +188,11 @@ export default function Chat() {
             },
             onError: () => {
               MessagePlugin.error('AI 回复失败，请稍后重试');
+            },
+          }}
+          messageProps={{
+            assistant: {
+              handleActions: { suggestion: handleSuggestion },
             },
           }}
           listProps={{ autoScroll: true }}
